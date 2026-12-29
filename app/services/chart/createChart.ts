@@ -13,6 +13,7 @@ import { fromLonLat, transformExtent } from 'ol/proj'
 import VectorSource from 'ol/source/Vector'
 import { Circle, Fill, Stroke, Style, Text } from 'ol/style'
 import type { LonLat } from '#shared/geo'
+import { projectAll } from '~/helpers/projection'
 import type { ChartPalette } from '~/utils/palette'
 
 export const CHART_FONT = 'B612, sans-serif'
@@ -109,7 +110,7 @@ export function createChart(target: HTMLElement, initialPalette: ChartPalette, l
       map.getLayers().setAt(2, graticule())
     },
     show(points: LonLat[]) {
-      const projected = points.map(point => fromLonLat(point))
+      const projected = projectAll(points)
       if (projected.length === 0) return
       map.getView().fit(boundingExtent(projected), {
         padding: [90, 90, 90, 90],

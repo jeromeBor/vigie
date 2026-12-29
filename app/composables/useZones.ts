@@ -2,18 +2,14 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from '@tansta
 import type { QueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { LonLat } from '#shared/geo'
-import type { FleetApi } from '~/services/backend'
+import { wasRefused } from '~/helpers/http'
+import type { ApiRequest } from '~/models/request'
+import { createZoneModel } from '~/models/zone'
 import { applyPendingChanges } from '~/utils/pendingZones'
 import type { ZoneChange } from '~/utils/pendingZones'
 
 const zonesKey = ['zones']
 const changeKey = ['zones', 'change']
-
-/** The server answered and said no. Anything else is a connection problem, worth retrying. */
-export function wasRefused(error: unknown): boolean {
-  const status = (error as { statusCode?: number } | null)?.statusCode
-  return status !== undefined && status >= 400 && status < 500
-}
 
 /**
  * Registered on the client rather than inside a component: after a reload, a change
@@ -21,12 +17,13 @@ export function wasRefused(error: unknown): boolean {
  */
 export function registerZoneChanges(
   client: QueryClient,
-  api: FleetApi,
+  request: ApiRequest,
   onRefused: (change: ZoneChange) => void,
 ) {
+  const model = createZoneModel(request)
   client.setMutationDefaults(changeKey, {
     mutationFn: (change: ZoneChange) =>
-      change.type === 'save' ? api.saveZone(change.zone) : api.deleteZone(change.id),
+      change.type === 'save' ? model.save(change.zone) : model.remove(change.id),
     // One at a time, in order: a zone must not be deleted before it is created.
     scope: { id: 'zones' },
     retry: (_, error) => !wasRefused(error),
@@ -39,11 +36,11 @@ export function registerZoneChanges(
 
 export function useZones() {
   const client = useQueryClient()
-  const { api } = useBackend()
+  const model = createZoneModel(useBackend().request)
 
   const query = useQuery({
     queryKey: zonesKey,
-    queryFn: api.listZones,
+    queryFn: model.list,
   }, client)
 
   const pendingChanges = useMutationState<ZoneChange>({

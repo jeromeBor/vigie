@@ -18,8 +18,3 @@ export const refusalLabels: Record<NonNullable<CommandAck['reason']>, string> = 
   'not-diverted': 'This ship is already on its route.',
   'invalid-command': 'The ship did not understand the order.',
 }
-
-export const formatTime = (ts: number) =>
-  new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-
-export const formatCourse = (course: number) => `${String(Math.round(course) % 360).padStart(3, '0')}°`

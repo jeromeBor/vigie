@@ -3,6 +3,7 @@ import { mdiMagnify } from '@mdi/js'
 import { computed, ref } from 'vue'
 import type { Vessel, VesselState, VesselType } from '#shared/schemas'
 import { vesselTypes } from '#shared/schemas'
+import { formatSpeed } from '~/helpers/format'
 import { typeLabels } from '~/utils/labels'
 import type { ChartPalette } from '~/utils/palette'
 
@@ -28,7 +29,7 @@ const matches = computed(() => {
 function speedOf(id: string) {
   const state = props.states.get(id)
   if (!state) return 'No position'
-  return state.status === 'holding' ? 'Holding' : `${state.speedKn.toFixed(1)} kn`
+  return state.status === 'holding' ? 'Holding' : formatSpeed(state.speedKn)
 }
 </script>
 

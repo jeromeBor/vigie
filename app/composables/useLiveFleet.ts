@@ -1,6 +1,7 @@
 import { onScopeDispose, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { VesselState, Zone } from '#shared/schemas'
+import { warnStorageUnavailable } from '~/helpers/storage'
 import { createFleetStream } from '~/services/fleetStream'
 import type { FleetStream } from '~/services/fleetStream'
 import type { OfflineDb } from '~/services/offlineDb'
@@ -27,19 +28,19 @@ export function useLiveFleet(zones: Ref<Zone[]>): Pick<FleetStream, 'send'> {
 
     const raised = zoneTransitions(moves, zones.value)
     alerts.add(raised)
-    if (raised.length > 0) void db?.saveAlerts(raised, MAX_ALERTS).catch(ignoreStorageError)
+    if (raised.length > 0) void db?.saveAlerts(raised, MAX_ALERTS).catch(warnStorageUnavailable)
   }
 
   function save() {
     if (unsaved.size === 0) return
     const states = [...unsaved.values()]
     unsaved.clear()
-    void db?.saveVessels(states).catch(ignoreStorageError)
+    void db?.saveVessels(states).catch(warnStorageUnavailable)
   }
 
   // Last known positions first, so there is something to look at even without a network.
-  void db?.loadVessels().then(states => fleet.apply(states)).catch(ignoreStorageError)
-  void db?.loadAlerts().then(alerts.restore).catch(ignoreStorageError)
+  void db?.loadVessels().then(states => fleet.apply(states)).catch(warnStorageUnavailable)
+  void db?.loadAlerts().then(alerts.restore).catch(warnStorageUnavailable)
 
   const stream = createFleetStream({
     client: connect(),
@@ -64,9 +65,4 @@ export function useLiveFleet(zones: Ref<Zone[]>): Pick<FleetStream, 'send'> {
   })
 
   return { send: stream.send }
-}
-
-/** Storage can be full or blocked (private browsing). The live view must go on without it. */
-function ignoreStorageError(error: unknown) {
-  console.warn('Offline storage unavailable', error)
 }

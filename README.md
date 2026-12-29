@@ -60,8 +60,11 @@ flowchart LR
 
 ```
 app/services     MQTT stream, IndexedDB, chart layers: plain TypeScript, no Vue
+app/models       One file per API resource: its routes, and the check of what they return
 app/stores       Pinia
-app/composables  Wiring between the services, the stores and the components
+app/composables  TanStack Query composables, the only users of the models, and the MQTT wiring
+app/helpers      Small pure functions: formatting, HTTP errors, projection
+app/utils        Fleet rules and vocabulary: zone alerts, pending zones, labels, palette
 app/demo         In-browser broker and API for the online demo
 shared/          Zod contracts, topics, geometry and ship simulation, used on both sides
 simulator/       MQTT broker and simulator process, run by Node 22 directly from TypeScript
@@ -71,7 +74,9 @@ simulator/       MQTT broker and simulator process, run by Node 22 directly from
 
 **MQTT messages are batched.** The stream keeps the latest message of each ship and hands them over once per frame, so the number of renders does not depend on the number of messages. Positions sit in a shallow ref that is replaced once per batch. See [`fleetStream.ts`](app/services/fleetStream.ts).
 
-**Nothing from the network is trusted.** Each message goes through a Zod schema. Malformed, late or duplicate ones are dropped.
+**Nothing from the network is trusted.** Each message goes through a Zod schema. Malformed, late or duplicate ones are dropped. The models reject an API response that does not match its schema.
+
+**Models describe the API, composables use it.** A model knows its routes and its data, and nothing about Vue or caching. Only the TanStack Query composables may import one, and ESLint enforces it. Models receive the function that sends requests, so the online demo swaps that function and keeps the same models. See [`app/models`](app/models).
 
 **Orders are never queued offline; zones are.** An order sent an hour late would steer a ship on an outdated picture, so the button is disabled. A zone is still right later, so it waits.
 

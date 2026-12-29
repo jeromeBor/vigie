@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StreamStatus } from '~/services/fleetStream'
-import { formatTime } from '~/utils/labels'
+import { formatTime } from '~/helpers/format'
 
 const props = defineProps<{
   online: boolean
