@@ -2,6 +2,7 @@ import { QueryClient, VueQueryPlugin, onlineManager } from '@tanstack/vue-query'
 import { persistQueryClient } from '@tanstack/query-persist-client-core'
 import { useBackend } from '~/composables/useBackend'
 import { registerZoneChanges } from '~/composables/useZones'
+import { warnStorageUnavailable } from '~/helpers/storage'
 import { openOfflineDb } from '~/services/offlineDb'
 import { useInterfaceStore } from '~/stores/interface'
 
@@ -21,15 +22,12 @@ export default defineNuxtPlugin({
     const client = new QueryClient({
       defaultOptions: { queries: { gcTime: ONE_WEEK, staleTime: 30_000 } },
     })
-    registerZoneChanges(client, useBackend().api, change => ui.notify(
+    registerZoneChanges(client, useBackend().request, change => ui.notify(
       change.type === 'save' ? `Zone "${change.zone.name}" was refused by the server.` : 'The zone could not be deleted.',
     ))
     nuxtApp.vueApp.use(VueQueryPlugin, { queryClient: client })
 
-    const db = await openOfflineDb().catch((error) => {
-      console.warn('Offline storage unavailable', error)
-      return null
-    })
+    const db = await openOfflineDb().catch(warnStorageUnavailable)
 
     if (db) {
       const [, restored] = persistQueryClient({

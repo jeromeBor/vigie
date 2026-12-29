@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { mdiClose, mdiCrosshairsGps } from '@mdi/js'
 import { computed } from 'vue'
-import { formatCoordinate } from '#shared/geo'
 import type { Vessel, VesselState } from '#shared/schemas'
-import { formatCourse, formatTime, statusLabels, typeLabels } from '~/utils/labels'
+import { formatCourse, formatPosition, formatSpeed, formatTime } from '~/helpers/format'
+import { statusLabels, typeLabels } from '~/utils/labels'
 
 const props = defineProps<{
   vessel: Vessel
@@ -20,8 +20,8 @@ const facts = computed(() => {
   if (!state) return []
   return [
     ['Status', statusLabels[state.status]],
-    ['Speed and course', `${state.speedKn.toFixed(1)} kn, ${formatCourse(state.course)}`],
-    ['Position', `${formatCoordinate(state.position[1], 'lat')} ${formatCoordinate(state.position[0], 'lon')}`],
+    ['Speed and course', `${formatSpeed(state.speedKn)}, ${formatCourse(state.course)}`],
+    ['Position', formatPosition(state.position)],
     ['Route', vessel.route],
     ['Length', `${vessel.lengthM} m`],
     ['Last report', formatTime(state.ts)],

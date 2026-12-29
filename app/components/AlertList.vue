@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Vessel } from '#shared/schemas'
-import { formatTime } from '~/utils/labels'
+import { formatTime } from '~/helpers/format'
 import type { ZoneAlert } from '~/utils/zoneTransitions'
 
 defineProps<{ alerts: ZoneAlert[], vessels: ReadonlyMap<string, Vessel> }>()

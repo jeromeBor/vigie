@@ -2,16 +2,17 @@
 import type { MapBrowserEvent } from 'ol'
 import type Draw from 'ol/interaction/Draw'
 import Overlay from 'ol/Overlay'
-import { fromLonLat, toLonLat } from 'ol/proj'
+import { fromLonLat } from 'ol/proj'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { LonLat } from '#shared/geo'
 import type { Vessel } from '#shared/schemas'
+import { formatCourse, formatSpeed } from '~/helpers/format'
+import { unproject } from '~/helpers/projection'
 import { createChart } from '~/services/chart/createChart'
 import { createVesselLayer } from '~/services/chart/vesselLayer'
 import { createZoneLayer } from '~/services/chart/zoneLayer'
 import { useFleetStore } from '~/stores/fleet'
 import { useInterfaceStore } from '~/stores/interface'
-import { formatCourse } from '~/utils/labels'
 import type { DisplayedZone } from '~/utils/pendingZones'
 import { dayPalette, nightPalette } from '~/utils/palette'
 
@@ -105,7 +106,7 @@ onMounted(() => {
   }
 
   map.on('click', (event) => {
-    if (ui.mode === 'divert') emit('destination', toLonLat(event.coordinate) as LonLat)
+    if (ui.mode === 'divert') emit('destination', unproject(event.coordinate))
     else if (ui.mode === 'browse') fleet.select(vesselAt(event))
   })
 
@@ -155,7 +156,7 @@ onBeforeUnmount(() => teardown())
       >
         <template v-if="fleet.selected">
           <strong>{{ vessels.get(fleet.selected.id)?.name ?? fleet.selected.id }}</strong>
-          <span>{{ fleet.selected.speedKn.toFixed(1) }} kn, {{ formatCourse(fleet.selected.course) }}</span>
+          <span>{{ formatSpeed(fleet.selected.speedKn) }}, {{ formatCourse(fleet.selected.course) }}</span>
         </template>
       </div>
     </div>

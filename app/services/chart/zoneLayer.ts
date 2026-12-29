@@ -3,16 +3,16 @@ import type { FeatureLike } from 'ol/Feature'
 import Polygon from 'ol/geom/Polygon'
 import Draw from 'ol/interaction/Draw'
 import VectorLayer from 'ol/layer/Vector'
-import { fromLonLat, toLonLat } from 'ol/proj'
 import VectorSource from 'ol/source/Vector'
 import { Circle, Fill, Stroke, Style, Text } from 'ol/style'
 import type { LonLat } from '#shared/geo'
+import { projectAll, unproject } from '~/helpers/projection'
 import type { DisplayedZone } from '~/utils/pendingZones'
 import type { ChartPalette } from '~/utils/palette'
 import { CHART_FONT } from './createChart'
 
 const toPolygon = (ring: LonLat[]) => {
-  const coordinates = ring.map(point => fromLonLat(point))
+  const coordinates = projectAll(ring)
   return new Polygon([[...coordinates, coordinates[0]!]])
 }
 
@@ -64,7 +64,7 @@ export function createZoneLayer(initialPalette: ChartPalette) {
       })
       draw.on('drawend', ({ feature }) => {
         const [ring] = (feature.getGeometry() as Polygon).getCoordinates()
-        onDone(ring!.slice(0, -1).map(point => toLonLat(point) as LonLat))
+        onDone(ring!.slice(0, -1).map(unproject))
       })
       return draw
     },

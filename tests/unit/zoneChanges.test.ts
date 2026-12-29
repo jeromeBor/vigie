@@ -2,7 +2,7 @@ import { QueryClient, onlineManager } from '@tanstack/vue-query'
 import { dehydrate, hydrate } from '@tanstack/query-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerZoneChanges } from '~/composables/useZones'
-import { httpApi } from '~/services/backend'
+import { httpRequest } from '~/services/backend'
 import type { ZoneChange } from '~/utils/pendingZones'
 import { aZone } from '../support/factories'
 
@@ -12,7 +12,7 @@ const remove: ZoneChange = { type: 'delete', id: zone.id }
 
 function createClient(onRefused = vi.fn()) {
   const client = new QueryClient()
-  registerZoneChanges(client, httpApi, onRefused)
+  registerZoneChanges(client, httpRequest, onRefused)
   return client
 }
 

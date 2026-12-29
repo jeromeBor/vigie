@@ -8,6 +8,7 @@ import VectorSource from 'ol/source/Vector'
 import { Circle, Fill, RegularShape, Stroke, Style } from 'ol/style'
 import type { LonLat } from '#shared/geo'
 import type { VesselState, VesselType } from '#shared/schemas'
+import { projectAll } from '~/helpers/projection'
 import type { ChartPalette } from '~/utils/palette'
 
 const COURSE_STEP = 5
@@ -107,7 +108,7 @@ export function createVesselLayer(initialPalette: ChartPalette) {
       const here = state && fromLonLat(state.position)
       const destination = state?.destination && fromLonLat(state.destination)
       ring.setGeometry(here ? new Point(here) : undefined)
-      wake.getGeometry()!.setCoordinates(here ? trail.map(point => fromLonLat(point)) : [])
+      wake.getGeometry()!.setCoordinates(here ? projectAll(trail) : [])
       plannedCourse.getGeometry()!.setCoordinates(here && destination ? [here, destination] : [])
       target.setGeometry(destination ? new Point(destination) : undefined)
     },

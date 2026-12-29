@@ -45,7 +45,9 @@ npm start        # http://localhost:3000
 
 **Les messages MQTT sont regroupés.** Le flux garde le dernier message de chaque navire et les livre une fois par image : le nombre de rendus ne dépend pas du nombre de messages. Voir [`fleetStream.ts`](app/services/fleetStream.ts).
 
-**Rien de ce qui vient du réseau n'est pris pour argent comptant.** Chaque message passe par un schéma Zod. Ceux qui sont mal formés, en retard ou en double sont ignorés.
+**Rien de ce qui vient du réseau n'est pris pour argent comptant.** Chaque message passe par un schéma Zod. Ceux qui sont mal formés, en retard ou en double sont ignorés. Les modèles rejettent une réponse de l'API qui ne respecte pas son schéma.
+
+**Les modèles décrivent l'API, les composables l'utilisent.** Un modèle connaît ses routes et ses données, mais ni Vue ni le cache. Seuls les composables TanStack Query peuvent en importer un, et ESLint le vérifie. Les modèles reçoivent la fonction qui envoie les requêtes : la démo en ligne remplace cette fonction et garde les mêmes modèles. Voir [`app/models`](app/models).
 
 **Un ordre n'est jamais mis en attente hors ligne, une zone si.** Un ordre envoyé une heure trop tard dérouterait un navire sur une situation périmée : le bouton est donc désactivé. Une zone reste valable plus tard : elle attend.
 

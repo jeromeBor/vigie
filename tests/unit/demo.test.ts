@@ -2,20 +2,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFleet } from '#shared/fleet'
 import type { VesselState } from '#shared/schemas'
 import { Simulation } from '#shared/simulation'
-import { createDemoApi } from '~/demo/demoApi'
+import { DEMO_FLEET_SIZE, createDemoApi, createDemoApiWithoutStorage } from '~/demo/demoApi'
 import { DemoBroker } from '~/demo/demoBroker'
+import { createVesselModel } from '~/models/vessel'
+import { createZoneModel } from '~/models/zone'
 import { createFleetStream } from '~/services/fleetStream'
 import { aZone } from '../support/factories'
 
 describe('demo API', () => {
   it('starts with sample zones, and remembers changes', async () => {
-    const api = await createDemoApi('demo-test')
-    const [sample, other] = await api.listZones()
-    await api.deleteZone(sample!.id)
-    await api.saveZone(aZone({ createdAt: 10 }))
+    const zones = createZoneModel(await createDemoApi('demo-test'))
+    const [sample, other] = await zones.list()
+    await zones.remove(sample!.id)
+    await zones.save(aZone({ createdAt: 10 }))
 
-    const reopened = await createDemoApi('demo-test')
-    expect((await reopened.listZones()).map(({ id }) => id)).toEqual([other!.id, aZone().id])
+    const reopened = createZoneModel(await createDemoApi('demo-test'))
+    expect((await reopened.list()).map(({ id }) => id)).toEqual([other!.id, aZone().id])
+  })
+
+  it('serves the fleet, and nothing it does not know', async () => {
+    const request = await createDemoApi('demo-test')
+    expect(await createVesselModel(request).list()).toHaveLength(DEMO_FLEET_SIZE)
+    await expect(request('/api/unknown')).rejects.toMatchObject({ statusCode: 404 })
+    await expect(createZoneModel(request).save(aZone({ name: '' }))).rejects.toMatchObject({ statusCode: 400 })
+  })
+
+  it('works without storage', async () => {
+    const zones = createZoneModel(createDemoApiWithoutStorage())
+    await zones.save(aZone())
+    expect(await zones.list()).toEqual([aZone()])
+    await zones.remove(aZone().id)
+    expect(await zones.list()).toEqual([])
   })
 })
 
