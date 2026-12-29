@@ -1,0 +1,11 @@
+node_modules
+.nuxt
+.output
+dist
+.data
+coverage
+cypress/screenshots
+cypress/videos
+.env
+*.log
+.DS_Store

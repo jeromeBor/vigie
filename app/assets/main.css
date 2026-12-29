@@ -1,0 +1,67 @@
+:root {
+  --v-font-body: 'B612', sans-serif;
+  --v-font-heading: 'B612', sans-serif;
+}
+
+/* The chart fills the window; panels scroll on their own. */
+html {
+  overflow: hidden;
+}
+
+p,
+h1,
+h2,
+ul {
+  margin: 0;
+}
+
+button:not([class*='v-'], .ol-control button) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.v-btn,
+.v-tab {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ol-control button {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.ol-control button:hover,
+.ol-control button:focus {
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-secondary));
+  outline-color: rgb(var(--v-theme-secondary));
+}
+
+/* Above the longitude labels. */
+.ol-scale-line {
+  bottom: 32px;
+  background: none;
+}
+
+.ol-scale-line-inner {
+  border-color: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-on-surface));
+  font-family: 'B612', sans-serif;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
